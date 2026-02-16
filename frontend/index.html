@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoastBot - Get Playfully Roasted</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e8eeff;
+            transform: scale(1.02);
+        }
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        input[type="file"] { display: none; }
+        .preview-container {
+            margin-top: 20px;
+            display: none;
+        }
+        .preview-container img {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .roast-result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            display: none;
+        }
+        .roast-result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .roast-text {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.6;
+            font-style: italic;
+        }
+        .disclaimer {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #888;
+            text-align: center;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .loading.show { display: block; }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: #fee;
+            border-radius: 8px;
+            display: none;
+        }
+        .features-detected {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .features-detected h4 {
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .feature-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e0e7ff;
+            color: #4c51bf;
+            border-radius: 20px;
+            margin: 3px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 RoastBot</h1>
+        <p class="subtitle">Upload a photo. Get roasted (gently).</p>
+        
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📸</div>
+            <p>Click to upload or drag & drop</p>
+            <p style="font-size: 0.85rem; color: #999; margin-top: 8px;">JPG, PNG up to 5MB</p>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+        </div>
+        
+        <div class="preview-container" id="previewContainer">
+            <img id="preview" alt="Preview">
+        </div>
+        
+        <button class="btn btn-primary" id="roastBtn" disabled>
+            Roast Me! 🔥
+        </button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing your photo...</p>
+        </div>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="roast-result" id="roastResult">
+            <div class="roast-text" id="roastText"></div>
+            <div class="features-detected" id="featuresDetected" style="display: none;">
+                <h4>📊 What I noticed:</h4>
+                <div id="featuresList"></div>
+            </div>
+            <p class="disclaimer">⚠️ This is a playful roast for entertainment purposes only.</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/upload';
+        
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const preview = document.getElementById('preview');
+        const roastBtn = document.getElementById('roastBtn');
+        const loading = document.getElementById('loading');
+        const roastResult = document.getElementById('roastResult');
+        const roastText = document.getElementById('roastText');
+        const error = document.getElementById('error');
+        const featuresDetected = document.getElementById('featuresDetected');
+        const featuresList = document.getElementById('featuresList');
+        
+        let selectedFile = null;
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                handleFile(files[0]);
+            }
+        });
+        
+        function handleFile(file) {
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                previewContainer.style.display = 'block';
+                uploadArea.style.display = 'none';
+                roastBtn.disabled = false;
+            };
+            reader.readAsDataURL(file);
+            roastResult.classList.remove('show');
+            error.style.display = 'none';
+        }
+        
+        roastBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            
+            loading.classList.add('show');
+            roastBtn.disabled = true;
+            error.style.display = 'none';
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData,
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) throw new Error(data.detail || 'Failed to roast');
+                
+                roastText.textContent = data.roast;
+                roastResult.classList.add('show');
+                
+                if (data.features_detected) displayFeatures(data.features_detected);
+                
+            } catch (err) {
+                error.textContent = err.message || 'Something went wrong';
+                error.style.display = 'block';
+            } finally {
+                loading.classList.remove('show');
+                roastBtn.disabled = false;
+            }
+        });
+        
+        function displayFeatures(features) {
+            const featureMap = {
+                'face_detected': features.face_detected ? '👤 Face detected' : '🚫 No face',
+                'num_faces': features.num_faces > 1 ? `👥 ${features.num_faces} people` : null,
+                'expression': features.expression !== 'unknown' ? `😊 ${features.expression}` : null,
+                'has_glasses': features.has_glasses ? '👓 Glasses' : null,
+                'setting': features.setting !== 'unknown' ? `📍 ${features.setting}` : null,
+                'lighting_quality': features.lighting_quality !== 'unknown' ? `💡 ${features.lighting_quality} lighting` : null,
+                'background_clutter': features.background_clutter !== 'unknown' ? `🖼️ ${features.background_clutter} bg` : null,
+                'pose_type': features.pose_type !== 'unknown' ? `📷 ${features.pose_type}` : null,
+            };
+            
+            const tags = Object.values(featureMap)
+                .filter(v => v !== null)
+                .map(v => `<span class="feature-tag">${v}</span>`)
+                .join('');
+            
+            if (tags) {
+                featuresList.innerHTML = tags;
+                featuresDetected.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

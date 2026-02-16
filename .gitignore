@@ -1,0 +1,59 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ===== Environment variables =====
+.env
+.env.*
+!.env.example
+
+# ===== Logs & runtime files =====
+*.log
+*.sqlite3
+*.db
+
+# ===== IDEs / Editors =====
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ===== OS junk =====
+.DS_Store
+Thumbs.db
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+
+# ===== Node (if frontend later) =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===== Ollama / LLM artifacts =====
+models/
+.cache/
+ollama/
+
+# ===== Secrets =====
+secrets/
+*.pem
+*.key
